@@ -1,0 +1,2 @@
+# FileForge
+Immutable generated files are identified by UUID and SHA-256. Each job has two disjoint ranges. Spring Batch tasklets advance PostgreSQL progress and merge line outcomes in the same transaction per chunk. The database is authoritative for recovery across JVMs. A new step execution can resume a persisted range. Composite job and line keys prevent duplicates. Compare job progress and outcome counts before declaring completion. Scheduling is local to an active instance.
