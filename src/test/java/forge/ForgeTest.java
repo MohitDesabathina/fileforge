@@ -1,0 +1,47 @@
+package forge;
+
+import java.util.*;
+import java.util.concurrent.*;
+import java.nio.file.*;
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ForgeTest {
+    static EmbeddedPostgres pg;
+    static com.zaxxer.hikari.HikariDataSource pool;
+    static Forge app;
+    @BeforeAll static void init()throws Exception {
+        pg=Database.open(Files.createTempDirectory(Path.of("target"),"test"));
+        pool=new com.zaxxer.hikari.HikariDataSource();
+        pool.setDataSource(pg.getPostgresDatabase());
+        pool.setMaximumPoolSize(8);
+        app=new Forge(pool,Files.createTempDirectory(Path.of("target"),"inbox"));
+    }
+    @AfterAll static void end()throws Exception{
+        if(pool!=null)pool.close();
+        if(pg!=null)pg.close();
+    }
+    long count(String sql){return app.db.queryForObject(sql,Long.class);}
+    @BeforeEach void reset(){app.db.execute("TRUNCATE imports,segment,outcome");}
+    @Test void schema(){
+        for(var format:Schema.Format.values()){
+            assertNotNull(Schema.parse(format,"broken").reason());
+            assertNotNull(Schema.parse(format,Schema.generate(format,17)).reason());
+            assertEquals(2,Schema.parse(format,Schema.generate(format,1)).amount());
+        }
+        assertThrows(IllegalArgumentException.class,()->new Forge.Input(Schema.Format.CSV,1,0));
+        assertThrows(IllegalArgumentException.class,()->new Forge.Input(Schema.Format.CSV,100,-1));
+    }
+    
+    
+    int launch(UUID id,String mode)throws Exception{
+        var child=new ProcessBuilder(Path.of(System.getProperty("java.home"),"bin","java").toString(),"-cp",
+            System.getProperty("surefire.test.class.path",System.getProperty("java.class.path")),
+            CrashWorker.class.getName(),String.valueOf(pg.getPort()),app.root.toAbsolutePath().toString(),
+            id.toString(),mode).redirectErrorStream(true).redirectOutput(Path.of("target",mode+".log").toFile()).start();
+        assertTrue(child.waitFor(75,TimeUnit.SECONDS));return child.exitValue();
+    }
+    
+    
+}
