@@ -33,7 +33,15 @@ class ForgeTest {
         assertThrows(IllegalArgumentException.class,()->new Forge.Input(Schema.Format.CSV,1,0));
         assertThrows(IllegalArgumentException.class,()->new Forge.Input(Schema.Format.CSV,100,-1));
     }
-    
+    @Test void delayed()throws Exception{
+        UUID id=app.schedule(new Forge.Input(Schema.Format.CSV,25,3600));
+        app.tick();assertEquals(0,count("select count(*) from outcome"));
+        Files.writeString(app.file(id),"corruption",StandardOpenOption.APPEND);
+        app.db.execute("UPDATE imports SET due=now()");
+        app.tick();
+        assertEquals(1,count("select count(*) from imports where state='FAILED'"));
+        assertEquals(0,count("select count(*) from outcome"));
+    }
     
     int launch(UUID id,String mode)throws Exception{
         var child=new ProcessBuilder(Path.of(System.getProperty("java.home"),"bin","java").toString(),"-cp",
