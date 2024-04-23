@@ -42,7 +42,17 @@ class ForgeTest {
         assertEquals(1,count("select count(*) from imports where state='FAILED'"));
         assertEquals(0,count("select count(*) from outcome"));
     }
-    
+    @Test void reconcile()throws Exception{
+        for(var format:Schema.Format.values()){
+            UUID id=app.schedule(new Forge.Input(format,201,0));
+            app.run(id);app.run(id);
+            assertEquals(201,app.db.queryForObject("select count(*) from outcome where job=?",Integer.class,id));
+        }
+        assertEquals(33,count("SELECT count(reason) FROM outcome"));
+        assertEquals(3,count("SELECT count(*) FROM imports WHERE state='COMPLETE'"));
+        assertEquals(3L*java.util.stream.IntStream.rangeClosed(1,201).filter(i->i%17!=0).map(i->i+1).sum(),
+            count("SELECT sum(amount) FROM outcome"));
+    }
     int launch(UUID id,String mode)throws Exception{
         var child=new ProcessBuilder(Path.of(System.getProperty("java.home"),"bin","java").toString(),"-cp",
             System.getProperty("surefire.test.class.path",System.getProperty("java.class.path")),
