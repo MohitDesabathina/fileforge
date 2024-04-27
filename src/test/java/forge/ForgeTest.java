@@ -60,6 +60,15 @@ class ForgeTest {
             id.toString(),mode).redirectErrorStream(true).redirectOutput(Path.of("target",mode+".log").toFile()).start();
         assertTrue(child.waitFor(75,TimeUnit.SECONDS));return child.exitValue();
     }
-    
+    @Test void crash()throws Exception{
+        UUID id=app.schedule(new Forge.Input(Schema.Format.JSONL,1000,0));
+        assertEquals(74,launch(id,"interrupt"));
+        assertEquals(100,count("select cursor_at from segment where part=0 for update"));
+        assertEquals(100,count("select count(*) from outcome where line_no<=500"));
+        assertEquals(0,launch(id,"resume"));
+        assertEquals(1000,count("select count(distinct line_no) from outcome"));
+        assertEquals(58,count("select count(reason) from outcome"));
+        assertEquals(1,count("select count(*) from imports where state='COMPLETE'"));
+    }
     
 }
