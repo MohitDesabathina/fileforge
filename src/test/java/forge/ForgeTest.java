@@ -70,5 +70,19 @@ class ForgeTest {
         assertEquals(58,count("select count(reason) from outcome"));
         assertEquals(1,count("select count(*) from imports where state='COMPLETE'"));
     }
-    
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="full",matches="true")
+    void load()throws Exception{
+        var samples=new ConcurrentLinkedQueue<Long>();
+        var measured=new Forge(pool,app.root){
+            @Override void recordTime(long n){samples.add(n);}
+        };
+        var job=measured.schedule(new Forge.Input(Schema.Format.JSONL,20000,0));
+        long start=System.nanoTime();
+        measured.run(job);
+        Files.writeString(Path.of("target","wall.txt"),String.valueOf(System.nanoTime()-start));
+        assertEquals(200,samples.size());
+        assertEquals(20000,count("SELECT count(*) FROM outcome"));
+        var rows=new ArrayList<String>();rows.add("elapsed_ns");samples.forEach(n->rows.add(n.toString()));
+        Files.write(Path.of("target","hot.csv"),rows);
+    }
 }
