@@ -51,7 +51,17 @@ class TriageTest {
         assertEquals(record,forge.db.queryForMap("SELECT * FROM outcome WHERE job=? AND line_no=17",id));
     }
 
-    
+    @Test void stablePagesAndLiteralSearch()throws Exception {
+        var id=job();
+        var page=triage.page(id,190,25,"","Invalid amount",false);
+        assertEquals(200L,page.get("matching"));
+        assertEquals(10,((List<?>)page.get("entries")).size());
+        assertEquals(1L,triage.page(id,0,25,"a000017","",false).get("matching"));
+        assertEquals(0L,triage.page(id,0,25,"%","",false).get("matching"));
+        assertEquals(1L,triage.jobs(0,10,id.toString(),"COMPLETE").get("matching"));
+        assertThrows(IllegalArgumentException.class,()->triage.jobs(0,101,"",""));
+        assertThrows(Triage.UnknownJob.class,()->triage.page(UUID.randomUUID(),0,10,"","",false));
+    }
 
     
 }
