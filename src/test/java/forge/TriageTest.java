@@ -63,5 +63,12 @@ class TriageTest {
         assertThrows(Triage.UnknownJob.class,()->triage.page(UUID.randomUUID(),0,10,"","",false));
     }
 
-    
+    @Test void validOnlyForQuarantinedFinishedLines()throws Exception {
+        var id=forge.schedule(new Forge.Input(Schema.Format.FIXED,34,0));
+        assertThrows(IllegalArgumentException.class,()->new Triage.Correction(UUID.randomUUID(),id,17,"B000017",1));
+        assertThrows(IllegalArgumentException.class,()->new Triage.Correction(UUID.randomUUID(),id,17,"A000017",0));
+        assertThrows(Triage.Conflict.class,()->triage.correct(new Triage.Correction(UUID.randomUUID(),id,17,"A000017",1)));
+        forge.run(id);
+        assertThrows(Triage.Conflict.class,()->triage.correct(new Triage.Correction(UUID.randomUUID(),id,1,"A000001",1)));
+    }
 }
