@@ -49,7 +49,13 @@ class Controller {
     final Triage triage;
     Controller(Forge forge){this.forge=forge;this.triage=new Triage(forge);}
 
-    
+    @GetMapping("/jobs")
+    Object browse(@RequestParam(name="offset",defaultValue="0") int offset,
+                  @RequestParam(name="limit",defaultValue="40") int limit,
+                  @RequestParam(name="q",defaultValue="") String q,
+                  @RequestParam(name="state",defaultValue="") String state){
+        return triage.jobs(offset,limit,q,state);
+    }
 
     
 
