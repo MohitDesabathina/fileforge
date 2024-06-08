@@ -57,7 +57,15 @@ class Controller {
         return triage.jobs(offset,limit,q,state);
     }
 
-    
+    @GetMapping("/triage/{job}")
+    Object triage(@PathVariable("job") UUID job,
+                  @RequestParam(name="offset",defaultValue="0") int offset,
+                  @RequestParam(name="limit",defaultValue="25") int limit,
+                  @RequestParam(name="q",defaultValue="") String q,
+                  @RequestParam(name="reason",defaultValue="") String reason,
+                  @RequestParam(name="unresolved",defaultValue="false") boolean unresolved){
+        return triage.page(job,offset,limit,q,reason,unresolved);
+    }
 
     
 
