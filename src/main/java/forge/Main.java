@@ -67,7 +67,10 @@ class Controller {
         return triage.page(job,offset,limit,q,reason,unresolved);
     }
 
-    
+    @PostMapping(value="/corrections",headers="X-Lab=local")
+    Object correct(@RequestBody Triage.Correction correction){
+        return Map.of("applied",triage.correct(correction));
+    }
 
     @ExceptionHandler(Triage.Conflict.class) @ResponseStatus(HttpStatus.CONFLICT)
     void conflict(){}
