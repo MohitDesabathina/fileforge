@@ -80,7 +80,9 @@ class Controller {
     void invalid(){}
     @Scheduled(fixedDelay=1000) void schedule(){forge.tick();}
     @GetMapping("/state") Object report(){return forge.report();}
-    
+    @GetMapping("/quarantine/{id}") Object inspect(@PathVariable UUID id){
+        return forge.db.queryForList("SELECT line_no,reason,raw_line FROM outcome WHERE job=? AND reason IS NOT NULL ORDER BY line_no",id);
+    }
     
     
 }
