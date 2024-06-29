@@ -83,7 +83,8 @@ class Controller {
     @GetMapping("/quarantine/{id}") Object inspect(@PathVariable UUID id){
         return forge.db.queryForList("SELECT line_no,reason,raw_line FROM outcome WHERE job=? AND reason IS NOT NULL ORDER BY line_no",id);
     }
-    
+    @PostMapping(value="/jobs",headers="X-Lab=local")
+    Object create(@RequestBody Forge.Input input)throws Exception{return Map.of("id",forge.schedule(input));}
     
 }
 
