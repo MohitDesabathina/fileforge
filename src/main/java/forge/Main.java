@@ -85,7 +85,10 @@ class Controller {
     }
     @PostMapping(value="/jobs",headers="X-Lab=local")
     Object create(@RequestBody Forge.Input input)throws Exception{return Map.of("id",forge.schedule(input));}
-    
+    @PostMapping(value="/retry/{id}",headers="X-Lab=local")
+    Object retry(@PathVariable UUID id){
+        return Map.of("queued",forge.db.update("UPDATE imports SET state='QUEUED', failure=NULL WHERE id=? AND state='FAILED'",id));
+    }
 }
 
 
