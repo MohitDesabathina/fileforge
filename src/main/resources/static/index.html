@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>FileForge · Import monitor</title>
+ <link rel="stylesheet" href="imports.css">
+ <script defer src="imports.js"></script>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true">
+   <path d="M9 6h11l7 7v17H9zM20 6v8h7M13 19h10m-10 5h7"/>
+  </svg>FileForge
+ </div>
+ <div class="group"><strong id="health">Connecting</strong><button id="theme">Dark mode</button></div>
+</header>
+<div class="intro">
+ <h1>Import monitor</h1>
+ <p>Local synthetic files · Two parallel partitions · Amounts in minor units</p>
+ <div id="error" role="alert" class="warning" hidden></div>
+ <div id="offline" role="alert" class="warning" hidden>Could not load a consistent report. Refresh to check the latest state.</div>
+</div>
+<div class="layout">
+ <aside>
+  <section>
+   <h2>Schedule a file</h2>
+   <form id="schedule">
+    <label>File format<select id="format"><option>CSV</option><option>JSONL</option><option>FIXED</option></select></label>
+    <div class="inputs">
+     <label>Generated rows<input required type="number" id="rows" min="2" max="50000" value="510"></label>
+     <label>Start delay (s)<input required type="number" id="delay" min="0" max="86400" value="0"></label>
+    </div>
+    <p id="forecast"></p>
+    <button class="primary" id="submit">Schedule import</button>
+   </form>
+   <output id="notice" role="status"></output>
+  </section>
+  <section>
+   <div class="row"><h2>Recent imports</h2><span class="label" id="count">0</span></div>
+   <p id="activity">Loading…</p>
+   <label>Find a job<input type="search" id="find" placeholder="Format or ID"></label><label>Job status<select id="status"><option value="">All jobs</option><option>QUEUED</option><option>RUNNING</option><option>FAILED</option><option>COMPLETE</option></select></label>
+   <div id="jobs"></div><div class="row" id="job-pages"><button id="back">Previous</button><small id="job-page"></small><button id="more">Next</button></div>
+  </section>
+ </aside>
+ <article>
+  <section>
+   <div class="row">
+    <h2>Reconciliation</h2>
+    <div class="group"><button id="pause">Pause updates</button><button id="refresh">Refresh</button></div>
+   </div>
+   <p id="intro">Schedule a file to inspect row outcomes and totals.</p>
+   <div id="reconciliation" hidden>
+    <div class="row line"><b id="title"></b><strong id="verdict"></strong></div>
+    <progress id="progress" aria-label="Selected job progress"></progress>
+    <p id="progress-text"></p>
+    <dl class="metrics" id="summary"></dl>
+    <div id="breakdown" aria-hidden="true"></div>
+    <p id="totals"></p>
+    <p>Corrections are stored separately. Source files and original outcomes remain unchanged.</p>
+   </div>
+  </section>
+  <section id="quarantine" hidden>
+   <div class="row"><h2 id="qtitle">Quarantine</h2><button id="export" disabled>Export page ↓</button></div>
+   <div class="filters">
+    <label>Reason<select id="reason"><option value="">All reasons</option></select></label>
+    <label>Search job<input type="search" id="search" placeholder="Line, account or text"></label>
+    <button id="clear">Reset</button>
+   </div>
+   <label class="inline"><input type="checkbox" id="unresolved">Unresolved only</label>
+   <p id="results"></p>
+   <p id="recovery" class="warning" hidden></p>
+   <button id="retry" hidden>Retry original correction</button>
+   <div class="scroll" tabindex="0" role="region" aria-label="Quarantined rows">
+    <table><thead><tr><th>Line</th><th>Reason</th><th>Source record</th><th>Resolution</th></tr></thead><tbody id="bad"></tbody></table>
+   </div>
+   <div class="row line"><button id="previous">Previous</button><small id="page"></small><button id="next">Next</button></div>
+   <p>Filters apply to the entire job. CSV covers this page only. Corrections unlock after completion.</p>
+  </section>
+ </article>
+</div>
+<dialog id="editor" aria-labelledby="correct-title">
+ <form id="repair">
+  <h2 id="correct-title">Correct a line</h2>
+  <p id="origin"></p>
+  <pre id="original"></pre>
+  <label>Account code<input id="code" pattern="A[0-9]{6}" maxlength="7" placeholder="A000017" required></label>
+  <label>Amount in minor units<input id="amount" type="number" min="1" max="99999999" step="1" required></label>
+  <p>A correction is final for this line. Verify the account and positive integer amount before saving.</p>
+  <div class="actions"><button id="cancel" type="button">Cancel</button><button id="apply" class="primary">Save correction</button></div>
+ </form>
+</dialog>
+</main>
+</body>
+</html>
