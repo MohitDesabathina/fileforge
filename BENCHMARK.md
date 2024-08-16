@@ -1,0 +1,3 @@
+# Two-partition import
+Windows x64, Core i5-12500T, Temurin 21.0.13.1+2. Run verify.bat full to regenerate target/hot.csv. ForgeTest.load reads 20,000 synthetic JSONL rows in two equal ranges and writes 100 outcomes per tasklet transaction to embedded PostgreSQL 14.25. Samples measure cursor lock, parsing, batch insert and cursor update, excluding transaction commit. Entire run including file read, hash, commits and reconciliation took 1.2567854 seconds, excluding file generation.
+Raw samples in evidence/hot.csv (elapsed nanoseconds). Sorted nearest ranks for 200 samples give p50 7.3483 ms, p95 16.2416 ms and p99 36.6751 ms. Single shared workstation run, local services only.
