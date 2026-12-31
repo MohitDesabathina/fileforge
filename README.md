@@ -1,4 +1,9 @@
 # FileForge
+
+A Spring Batch job divides a generated file into two ranges. PostgreSQL commits each chunk’s line outcomes and progress together so a restarted worker can resume without counting a line twice.
+
+[Implementation](src/main/java/forge/Forge.java) · [Tests](src/test/java/forge/GuardTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+
 Synthetic data for a trusted local workstation. Keep the database and API private. No user authentication.
 
 ## Local workflow
@@ -14,3 +19,7 @@ Optional Docker PostgreSQL uses FORGE_PG_PASSWORD and docker compose up -d. Set 
 
 ## Quarantine review and corrections
 Open Inspect for a completed job and search quarantine by source text or reason. Correct once using an A followed by six digits and 1–99,999,999 minor units. Job and source totals remain intact. The adjusted view includes each repair once. GET /api/triage/{job} accepts reason, q, unresolved, offset and limit. POST /api/corrections with X-Lab local takes requestId and job UUIDs, line, code and amount. Reuse requestId only for identical retries. CSV covers the current page.
+
+## Project history
+
+Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.

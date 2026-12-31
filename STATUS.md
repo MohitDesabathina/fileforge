@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # IMPLEMENTING | New app. Approval row inspected. Next verify core workflow.
 Spring Batch 6.1.1 bootstrap package -DskipTests exit 0 10.310s evidence/bootstrap.log. Added tasklets, API and validators. Next compile and exercise failure recovery.
 Maven package -DskipTests exit 0 5.922s. Maven -B -ntp -Dfull=true verify 6 passed exit 0 32.089s evidence/full.log. Worker halt exit 74 mid-write and resume exit 0. Reconciled 1000 distinct lines. OSV 164 JARs 3 flags. Next clean setup and launcher checks.
